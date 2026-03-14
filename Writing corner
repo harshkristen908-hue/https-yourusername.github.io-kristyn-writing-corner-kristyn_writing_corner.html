@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>✨ Kristyn’s Writing Corner ✨</title>
+<style>
+  body {
+    margin: 0;
+    font-family: 'Courier New', monospace;
+    background: #fff0f5;
+    color: #ff69b4;
+  }
+
+  /* Splash screen */
+  #splash {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #fff0f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 1000;
+    animation: fadeOut 1s ease 2s forwards;
+  }
+
+  #splash h1 { font-size: 36px; text-shadow: 0 0 15px #ffb6c1; }
+
+  @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+
+  /* Main interface */
+  #main { display: none; flex-direction: column; align-items: center; padding: 20px; }
+  #main.active { display: flex; }
+
+  h2 { text-shadow: 0 0 10px #ffb6c1; }
+
+  #typeArea {
+    width: 80%; height: 200px;
+    border: 2px solid #ff69b4;
+    border-radius: 10px; padding: 10px; font-size: 20px;
+    background: #fff0f5;
+    box-shadow: 0 0 20px #ffb6c1 inset; outline: none;
+  }
+
+  #sendButton {
+    margin-top: 10px; padding: 10px 20px; font-size: 18px;
+    background: #ff69b4; color: white; border: none;
+    border-radius: 10px; cursor: pointer;
+    box-shadow: 0 0 15px #ffb6c1;
+  }
+
+  #inbox {
+    margin-top: 20px; width: 80%; max-height: 200px; overflow-y: auto;
+    border: 2px solid #ff69b4; border-radius: 10px; padding: 10px;
+    background: #fff0f5; box-shadow: 0 0 20px #ffb6c1 inset;
+  }
+
+  .message { padding: 5px; margin-bottom: 5px; border-bottom: 1px dashed #ff69b4; }
+
+  /* Remembrall orb */
+  #remembrall {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 30px;
+    height: 30px;
+    background: #87ceeb;
+    border-radius: 50%;
+    box-shadow: 0 0 20px #87ceeb;
+    cursor: pointer;
+    animation: floatOrb 3s ease-in-out infinite, shimmer 2s infinite;
+  }
+
+  @keyframes floatOrb {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+  }
+
+  @keyframes shimmer {
+    0%, 100% { box-shadow: 0 0 20px #87ceeb, 0 0 10px #fff; }
+    50% { box-shadow: 0 0 30px #ffb6c1, 0 0 15px #fff; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Splash Screen -->
+<div id="splash">
+  <h1>✨ Kristyn’s Writing Corner ✨</h1>
+  <p>Loading your magic…</p>
+</div>
+
+<!-- Main Interface -->
+<div id="main">
+  <h2>Start typing your magical letter!</h2>
+  <textarea id="typeArea" placeholder="Begin typing..." spellcheck="true"></textarea>
+  <button id="sendButton">Send ✉️</button>
+  <div id="inbox">
+    <h3>Inbox</h3>
+  </div>
+
+  <!-- Ambient sound buttons -->
+  <div style="margin-top:10px;">
+    <button id="rainBtn">🌧️ Rain</button>
+    <button id="fireBtn">🔥 Fireplace</button>
+  </div>
+</div>
+
+<!-- Remembrall orb -->
+<div id="remembrall" title="Your magical reminder orb"></div>
+
+<script>
+const splash = document.getElementById('splash');
+const main = document.getElementById('main');
+const typeArea = document.getElementById('typeArea');
+const sendButton = document.getElementById('sendButton');
+const inbox = document.getElementById('inbox');
+const rainBtn = document.getElementById('rainBtn');
+const fireBtn = document.getElementById('fireBtn');
+const remembrall = document.getElementById('remembrall');
+
+// Show main interface
+window.addEventListener('load', () => { setTimeout(() => { main.classList.add('active'); }, 2000); });
+
+// Sounds
+const typeSound = new Audio('https://www.myinstants.com/media/sounds/typewriter-key.mp3');
+const sendSound = new Audio('https://www.myinstants.com/media/sounds/notification.mp3');
+const rainSound = new Audio('https://www.soundjay.com/nature/rain-01.mp3');
+const fireSound = new Audio('https://www.soundjay.com/nature/fire-1.mp3');
+rainSound.loop = true;
+fireSound.loop = true;
+
+// Typing sound & orb glow
+typeArea.addEventListener('keypress', () => {
+  typeSound.currentTime = 0; typeSound.play();
+  remembrall.style.background = "#ff69b4";
+  remembrall.style.boxShadow = "0 0 25px #ff69b4, 0 0 15px #fff";
+  setTimeout(() => { remembrall.style.background = "#87ceeb"; remembrall.style.boxShadow = "0 0 20px #87ceeb, 0 0 10px #fff"; }, 500);
+});
+
+// Send letter
+sendButton.addEventListener('click', () => {
+  sendSound.play();
+  const text = typeArea.value.trim();
+  if(text.length === 0) return;
+  const messageDiv = document.createElement('div');
+  messageDiv.className = 'message';
+  messageDiv.textContent = text;
+  inbox.appendChild(messageDiv);
+  typeArea.value = '';
+
+  remembrall.style.background = "#FFD700";
+  remembrall.style.boxShadow = "0 0 25px #FFD700, 0 0 15px #fff";
+  setTimeout(() => { remembrall.style.background = "#87ceeb"; remembrall.style.boxShadow = "0 0 20px #87ceeb, 0 0 10px #fff"; }, 500);
+});
+
+// Glow effect for typeArea
+setInterval(() => {
+  typeArea.style.boxShadow = "0 0 25px #ff69b4 inset";
+  setTimeout(() => { typeArea.style.boxShadow = "0 0 20px #ffb6c1 inset"; }, 500);
+}, 2000);
+
+// Ambient sounds
+rainBtn.addEventListener('click', () => { rainSound.paused ? rainSound.play() : rainSound.pause(); });
+fireBtn.addEventListener('click', () => { fireSound.paused ? fireSound.play() : fireSound.pause(); });
+
+// Remembrall click: show messages
+remembrall.addEventListener('click', () => {
+  const messages = Array.from(document.querySelectorAll('.message')).map(m => m.textContent);
+  if(messages.length === 0) alert("Your Remembrall is empty! ✨");
+  else alert("Your Remembrall remembers:\n\n" + messages.join("\n"));
+});
+</script>
+
+</body>
+</html>
